@@ -1,0 +1,10 @@
+{"boot":6,"seq":65534,"t_ms":4294967266,"line":true,"left_mm_s":220,"right_mm_s":224}
+{"boot":6,"seq":65535,"t_ms":4294967286,"line":false,"left_mm_s":170,"right_mm_s":240}
+{"boot":6,"seq":0,"t_ms":10,"line":false,"left_mm_s":165,"right_mm_s":250}
+{"boot":6,"seq":0,"t_ms":10,"line":false,"left_mm_s":165,"right_mm_s":250}
+{broken packet}
+{"boot":6,"seq":2,"t_ms":50,"line":false,"left_mm_s":130,"right_mm_s":255}
+{"boot":6,"seq":3,"t_ms":70,"line":true,"left_mm_s":190,"right_mm_s":2600}
+{"boot":7,"seq":0,"t_ms":0,"line":true,"left_mm_s":0,"right_mm_s":0}
+{"boot":6,"seq":4,"t_ms":90,"line":true,"left_mm_s":200,"right_mm_s":195}
+{"boot":7,"seq":1,"t_ms":20,"line":true,"left_mm_s":110,"right_mm_s":115}

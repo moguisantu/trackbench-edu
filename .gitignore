@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+*.csv
+*.ndjson
+!/examples/telemetry_synthetic.ndjson
+*.log
+.env*
+suite.json
+matrix.json
+hairpin.svg
+.DS_Store

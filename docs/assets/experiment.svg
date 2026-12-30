@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="254" viewBox="0 0 840 254" role="img" aria-labelledby="title description">
+  <title id="title">One TrackBench experiment</title>
+  <desc id="description">Left, a differential-drive robot with an offset sensor array approaches a bend on a strip of tape. Right, the sensor readings and controller commands form a loop, while evaluation records the actual path separately. Not to scale.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#263e4b"/></marker>
+    <pattern id="paper" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d5dedf" stroke-width="0.7"/></pattern>
+  </defs>
+  <rect x="1" y="1" width="838" height="252" rx="12" fill="#faf8f0" stroke="#526c71"/>
+  <rect x="14" y="13" width="362" height="228" rx="6" fill="url(#paper)"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="39" fill="#284954" font-size="15" font-weight="700">AT THE BEND</text>
+    <path d="M27 166H204Q255 166 255 115V79Q255 61 281 61H358" fill="none" stroke="#31383c" stroke-width="17" stroke-linecap="round"/>
+    <rect x="81" y="131" width="91" height="66" rx="12" fill="#dfedf1" stroke="#294653" stroke-width="2.5"/>
+    <rect x="99" y="123" width="30" height="10" rx="3" fill="#294653"/><rect x="99" y="195" width="30" height="10" rx="3" fill="#294653"/>
+    <path d="M115 154V175M105 165H126" stroke="#39525d" stroke-width="2"/>
+    <path d="M172 164H200" stroke="#48646c" stroke-width="3"/>
+    <rect x="194" y="126" width="12" height="78" rx="5" fill="#dfedf1" stroke="#294653" stroke-width="2"/>
+    <g fill="#fff" stroke="#48646c"><circle cx="200" cy="130" r="3.2"/><circle cx="200" cy="140" r="3.2"/><circle cx="200" cy="150" r="3.2"/><circle cx="200" cy="160" r="3.2" fill="#ef9566"/><circle cx="200" cy="170" r="3.2" fill="#ef9566"/><circle cx="200" cy="180" r="3.2"/><circle cx="200" cy="190" r="3.2"/><circle cx="200" cy="200" r="3.2"/></g>
+    <path d="M117 215V221H199V215" fill="none" stroke="#48646c"/><text x="159" y="237" text-anchor="middle" fill="#334e59" font-size="12">forward offset</text>
+    <path d="M126 95H182" marker-end="url(#arrow)" stroke="#263e4b" stroke-width="2"/><text x="127" y="85" fill="#334e59" font-size="13">heading</text>
+    <text x="395" y="40" fill="#284954" font-size="15" font-weight="700">WHAT THE CONTROLLER CAN SEE</text>
+    <g fill="#f1f4ec" stroke="#668078" stroke-width="1.4">
+      <rect x="397" y="60" width="158" height="57" rx="7"/><rect x="641" y="60" width="158" height="57" rx="7"/>
+    </g>
+    <g fill="#1b363b" font-size="16" font-weight="600" text-anchor="middle">
+      <text x="476" y="95">Sensor array</text><text x="720" y="95">Controller</text>
+    </g>
+    <path d="M557 88H635" marker-end="url(#arrow)" fill="none" stroke="#263e4b" stroke-width="2"/>
+    <path d="M720 119V145H477V121" marker-end="url(#arrow)" fill="none" stroke="#263e4b" stroke-width="2"/>
+    <rect x="517" y="135" width="161" height="20" fill="#faf8f0"/><text x="597" y="150" text-anchor="middle" fill="#334e59" font-size="13">wheel commands → pose</text>
+    <path d="M398 174H798" fill="none" stroke="#80908e" stroke-dasharray="3 4"/>
+    <text x="397" y="198" fill="#284954" font-size="15" font-weight="700">WHAT THE BENCH CAN MEASURE</text>
+    <text x="397" y="222" fill="#334e59" font-size="14">True offset and progress: scoring, not control inputs.</text>
+  </g>
+</svg>

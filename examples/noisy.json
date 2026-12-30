@@ -1,0 +1,15 @@
+{
+  "track": "stadium",
+  "direction": "forward",
+  "controller": "pd",
+  "laps": 2,
+  "seed": 7,
+  "noise_std": 0.035,
+  "dropout_prob": 0.018,
+  "width_variation": 0.35,
+  "gap_center_fraction": 0.42,
+  "gap_length_m": 0.012,
+  "seam_contrast": 0.32,
+  "seam_spacing_m": 0.31,
+  "seam_width_m": 0.003
+}

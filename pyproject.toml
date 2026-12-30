@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trackbench-edu"
+version = "0.1.0"
+description = "Deterministic desktop regression tests for educational line-following robots"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+trackbench = "trackbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
