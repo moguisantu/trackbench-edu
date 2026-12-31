@@ -41,7 +41,7 @@ python -m trackbench run --track hairpin --direction forward --controller pd --s
 - **遥测诊断**使用[单独的 NDJSON 协议](examples/telemetry_format.md)读取日志文件或标准输入，可发现缺号、乱序、速度数据越界等问题；不会自动识别任意串口私有协议，也不会替你计算实车圈速。
 - 如果要和真车比较，先记录灰度探头离轴距离、传感器顺序/极性、线宽和采样周期，再测同一弯段的正反向表现。用另一组数据复核，不要用同一组同时调参和验收。详见[实车验证指南](docs/bench-validation.md)。
 
-想先验证日志工具，可运行 `python -m trackbench.telemetry examples/telemetry_synthetic.ndjson`。故意构造的 10 条样本中有 7 条被接收；另外 3 条分别是重复记录、格式错误和旧启动批次记录。
+日志文件路径必须指向普通文件（普通文件的符号链接也可），不要直接填串口设备或命名管道。如果确实要通过管道传入数据，请用 `-` 读取标准输入，生产端关闭后才会给出完整报告。想先验证日志工具，可运行 `python -m trackbench.telemetry examples/telemetry_synthetic.ndjson`。故意构造的 10 条样本中有 7 条被接收；另外 3 条分别是重复记录、格式错误和旧启动批次记录。
 
 [怎么提交可复现问题](CONTRIBUTING.md) · [当前变更](CHANGELOG.md)
 

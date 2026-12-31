@@ -7,9 +7,11 @@ import os
 from pathlib import Path
 import random
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -180,6 +182,105 @@ class TelemetryTests(unittest.TestCase):
             self.assertIn(str(dst), errors[1])
             self.assertIn("simulated refusal", errors[1])
             self.assertTrue(dst.exists())
+
+    def test_cli_regular_unicode_capture_and_stdin_equivalent(self):
+        raw = FIXTURE.read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            capture = Path(tmp) / "capture_测试.ndjson"
+            capture.write_bytes(raw)
+            regular, piped = cli(capture), cli("-", data=raw)
+            self.assertEqual((regular.returncode, piped.returncode), (0, 0))
+            self.assertEqual(regular.stdout, piped.stdout)
+            self.assertEqual(capture.read_bytes(), raw)
+
+    def test_cli_regular_capture_via_symbolic_file_and_directory_links(self):
+        raw = FIXTURE.read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "recordings"
+            folder.mkdir()
+            capture = folder / "capture.ndjson"
+            capture.write_bytes(raw)
+            linked_file, linked_dir = root / "capture-link.ndjson", root / "recordings-link"
+            try:
+                linked_file.symlink_to(capture)
+                linked_dir.symlink_to(folder, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("creating symbolic links is unavailable on this platform")
+            expected = cli(capture)
+            self.assertEqual(expected.returncode, 0, expected.stderr)
+            for path in (linked_file, linked_dir / capture.name):
+                got = cli(path)
+                self.assertEqual(got.returncode, 0, got.stderr)
+                self.assertEqual(got.stdout, expected.stdout)
+
+    def test_cli_directory_refuses_before_csv_creation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "out.csv"
+            result = cli(tmp, "--csv", output)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+            self.assertIn(b"regular file", result.stderr)
+            self.assertFalse(output.exists())
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(os, "mkfifo"), "POSIX FIFO")
+    def test_cli_fifo_with_no_writer_refuses_before_csv_creation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, output = Path(tmp) / "capture.fifo", Path(tmp) / "out.csv"
+            os.mkfifo(source)
+            result = cli(source, "--csv", output)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+            self.assertIn(b"regular file", result.stderr)
+            self.assertFalse(output.exists())
+
+    def test_known_nonregular_path_does_not_call_open(self):
+        for mode in (stat.S_IFCHR, stat.S_IFBLK, stat.S_IFIFO, stat.S_IFSOCK):
+            with (self.subTest(mode=mode),
+                  patch.object(Path, "stat", return_value=SimpleNamespace(st_mode=mode)),
+                  patch.object(t.os, "open") as opened):
+                with self.assertRaisesRegex(t.ReplayError, "regular file"):
+                    with t._open_capture(Path("synthetic-special-path")):
+                        self.fail("unexpectedly opened a non-file")
+                opened.assert_not_called()
+
+    def test_open_race_replacement_regular_capture_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, old = root / "capture.ndjson", root / "old.ndjson"
+            source.write_bytes(frame())
+            real_open = os.open
+
+            def changed_open(path, flags):
+                source.rename(old)
+                source.write_bytes(frame(seq=99))
+                return real_open(path, flags)
+
+            with patch.object(t.os, "open", side_effect=changed_open):
+                with self.assertRaisesRegex(t.ReplayError, "changed while opening"):
+                    with t._open_capture(source):
+                        self.fail("read a replaced capture")
+            self.assertEqual(old.read_bytes(), frame())
+            self.assertEqual(source.read_bytes(), frame(seq=99))
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(os, "mkfifo") and hasattr(os, "O_NONBLOCK"),
+                         "POSIX nonblocking FIFO race")
+    def test_open_race_fifo_is_checked_before_read_without_wait(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, old = root / "capture.ndjson", root / "old.ndjson"
+            source.write_bytes(frame())
+            real_open = os.open
+
+            def changed_open(path, flags):
+                self.assertTrue(flags & os.O_NONBLOCK)
+                source.rename(old)
+                os.mkfifo(source)
+                return real_open(path, flags)
+
+            with patch.object(t.os, "open", side_effect=changed_open):
+                with self.assertRaisesRegex(t.ReplayError, "regular file"):
+                    with t._open_capture(source):
+                        self.fail("read the replacement FIFO")
+            self.assertEqual(old.read_bytes(), frame())
 
     def test_cli_stdin_zero_and_errors(self):
         self.assertEqual(cli("-","--strict",data=frame(line=False,left_mm_s=8000)).returncode,0)
