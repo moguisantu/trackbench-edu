@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Reject direct non-regular telemetry input paths instead of opening devices or waiting for named pipes. Regular capture files and links to them remain supported, and explicitly selected stdin streams still work.
+
 ## 0.1.0
 
 - Local deterministic line-following simulation with line/arc geometry, two baseline controllers, configurable sensor and wheel parameters, and paired forward/reverse scenarios.

@@ -1,6 +1,6 @@
 # TBLOG/1: replaying a captured sensor stream
 
-**Use this when** you want to compare two saved runs, see whether a line-sensor dropout coincided with missing samples, or locate an implausible wheel reading. This is a small adapter format for firmware and serial loggers, **not** a reader for arbitrary terminal transcripts. No serial port or network is opened.
+**Use this when** you want to compare two saved runs, see whether a line-sensor dropout coincided with missing samples, or locate an implausible wheel reading. This is a small adapter format for firmware and serial loggers, **not** a reader for arbitrary terminal transcripts. The tool does not establish a serial connection or make network requests.
 
 ## Start with a recording
 
@@ -10,6 +10,8 @@ From the repository root on a POSIX shell:
 PYTHONPATH=src python -m trackbench.telemetry examples/telemetry_synthetic.ndjson
 PYTHONPATH=src python -m trackbench.telemetry examples/telemetry_synthetic.ndjson --csv normalized.csv
 ```
+
+Use a saved regular capture file; a path resolving through an ordinary file or directory link is fine. Explicit directory, device and named-pipe paths are rejected (exit 2) rather than being treated as captures. For an intentional pipe or redirected input, use `-` and let the upstream program provide the data and close the stream; the report is produced at EOF. Use stable paths on a filesystem you trust. The pre-open check and opened-file check prevent accidental non-file input; a nonblocking open is used where supported, not a guarantee against a hostile filesystem or concurrent path manipulation.
 
 If installed, omit the `PYTHONPATH=src` prefix. The fixture is entirely synthetic: **7 of 10** nonblank records are accepted; one is malformed, one duplicates the preceding sample, and one belongs to a previous boot. Among the accepted records, the 16-bit sequence counter and the 32-bit millisecond tick each wrap once, one sequence number is missing, and one speed exceeds the demonstration threshold. The missing number means there is an **unknown interval**, not proof the robot left the line.
 

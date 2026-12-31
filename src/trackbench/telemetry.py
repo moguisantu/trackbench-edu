@@ -10,8 +10,10 @@ import csv
 from dataclasses import asdict, dataclass
 import json
 import math
+import os
+import stat
 import sys
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import BinaryIO, Iterable, Iterator, TextIO
 
@@ -213,6 +215,34 @@ def replay(chunks: Iterable[bytes], *, csv_out: TextIO | None = None,
             "thresholds": {"max_gap_ms": max_gap_ms, "max_wheel_speed_mm_s": max_wheel_speed}}
 
 
+@contextmanager
+def _open_capture(path: Path) -> Iterator[BinaryIO]:
+    """Open a stable regular capture; explicit non-file paths are not stream inputs.
+
+    Follow ordinary links to regular files, but do not open a known device or
+    FIFO. A nonblocking open (where available) avoids a POSIX FIFO wait if the
+    path changes between stat and open. Check the opened handle before reading.
+    """
+    before = path.stat()
+    if not stat.S_ISREG(before.st_mode):
+        raise ReplayError("capture path must resolve to a regular file; use - for an intentional stdin stream")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOCTTY", 0)
+    fd = os.open(path, flags)
+    try:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode):
+            raise ReplayError("capture path must resolve to a regular file; use - for an intentional stdin stream")
+        if not os.path.samestat(before, opened):
+            raise ReplayError("capture path changed while opening; retry with a stable file")
+        stream = os.fdopen(fd, "rb")
+        fd = None
+        with stream:
+            yield stream
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
 def _chunks(stream: BinaryIO) -> Iterator[bytes]:
     while True:
         data = stream.read(64 * 1024)
@@ -223,7 +253,7 @@ def _chunks(stream: BinaryIO) -> Iterator[bytes]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", help="TBLOG/1 capture file, or - for standard input")
+    parser.add_argument("input", help="regular TBLOG/1 capture file, or - for intentional standard input")
     parser.add_argument("--csv", type=Path, metavar="NEW_PATH",
                         help="write accepted normalized rows; never overwrites")
     parser.add_argument("--max-gap-ms", type=int, default=250)
@@ -233,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     created = False
     try:
-        input_ctx = nullcontext(sys.stdin.buffer) if args.input == "-" else open(args.input, "rb")
+        input_ctx = nullcontext(sys.stdin.buffer) if args.input == "-" else _open_capture(Path(args.input))
         with input_ctx as src:
             out_ctx = nullcontext(None) if args.csv is None else args.csv.open("x", encoding="utf-8", newline="")
             with out_ctx as dst:

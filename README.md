@@ -62,7 +62,7 @@ Try the deliberately imperfect synthetic stream:
 python -m trackbench.telemetry examples/telemetry_synthetic.ndjson
 ```
 
-The reference fixture has 10 records; 7 are accepted. Its duplicate, stale and malformed records serve different diagnostic purposes. Add `--strict` to the telemetry command if rejected records or discontinuous intervals should make it exit 1. These are different data formats. A simulation trace is not a measurement from your robot, and the telemetry parser does not infer an actual track or lap time. Adapt your own logger to the stated schema rather than assuming vendor compatibility.
+Give the telemetry CLI a saved regular file or explicitly use `-` for a stream on stdin. It does not read direct device or named-pipe paths. The reference fixture has 10 records; 7 are accepted. Its duplicate, stale and malformed records serve different diagnostic purposes. Add `--strict` to the telemetry command if rejected records or discontinuous intervals should make it exit 1. These are different data formats. A simulation trace is not a measurement from your robot, and the telemetry parser does not infer an actual track or lap time. Adapt your own logger to the stated schema rather than assuming vendor compatibility.
 
 ## Check a change across more than one seed
 
