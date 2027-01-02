@@ -22,6 +22,8 @@ $env:PYTHONPATH = "src"
 
 Alternatively, install the checkout inside an activated virtual environment with `python -m pip install .` and omit the import-path step. See `pyproject.toml` for the build dependency; the simulator has no third-party runtime dependencies.
 
+Use `python -m trackbench --version` (or `trackbench --version` after installation) to record the package version in a regression report. The telemetry entry point also supports `--version`. If a JSON config is provided, use a stable regular file; detectably replaced paths are rejected.
+
 Then use the same commands on either platform:
 
 ```console
@@ -66,7 +68,7 @@ Give the telemetry CLI a saved regular file or explicitly use `-` for a stream o
 
 ## Check a change across more than one seed
 
-With the same import path as above, run `python tests/stress_matrix.py > matrix.json` for a [48-case comparison](tests/stress_matrix.py). It keeps every episode, including timeouts. With two seeds and two-lap targets, the nominal profile completed 10/12 cases with P and 8/12 with PD; the nuisance profile completed 6/12 with P and 7/12 with PD. Neither baseline wins in both conditions. This is a replayable local experiment, not a leaderboard.
+With the same import path as above, run `python tests/stress_matrix.py > matrix.json` for a [48-case comparison](tests/stress_matrix.py). It keeps every episode, including timeouts. With two seeds and two-lap targets, the nominal profile completed 10/12 cases with P and 8/12 with PD; the nuisance profile completed 6/12 with P and 7/12 with PD. Neither baseline wins in both conditions. [The 0.1.1 validation report](docs/reproducible-validation.md) gives the exact command, environment, status counts, matching baseline/candidate artifacts and comparison limits. This is a replayable local experiment, not a leaderboard.
 
 ## What a pass does not prove
 

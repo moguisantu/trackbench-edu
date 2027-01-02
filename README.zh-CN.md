@@ -10,6 +10,8 @@
 
 在仓库根目录使用 Python 3.10 或更新版本。先在当前终端设置一次路径：Linux/macOS 输入 `export PYTHONPATH=src`，Windows PowerShell 输入 `$env:PYTHONPATH = "src"`。
 
+也可以在虚拟环境中执行 `python -m pip install .`，安装后不必设置导入路径。使用 `python -m trackbench --version`（或已经安装的 `trackbench --version`）记录版本；遥测工具也支持 `python -m trackbench.telemetry --version`。JSON 配置应为稳定的普通文件，检测到打开期间替换时将报错。
+
 ```console
 python -m trackbench run --track stadium --direction forward --controller pd --seed 7 --laps 2 --trace forward.csv
 python -m trackbench run --track stadium --direction reverse --controller pd --seed 7 --laps 2 --trace reverse.csv
@@ -33,7 +35,7 @@ python -m trackbench run --track hairpin --direction forward --controller pd --s
 
 在浏览器打开 `hairpin.svg`，或[直接看这次的轨迹图](docs/assets/hairpin-seed7.svg)：灰色为名义线带，蓝色为模拟车轴中心轨迹。轨迹图只画采样后的线带和路径，不画砖缝或传感器噪声。这是仿真反例，不是实车测量。
 
-另外可以运行 `python tests/stress_matrix.py > matrix.json`，用两组种子、两种参数和两种控制器做 [48 场双圈对照](tests/stress_matrix.py)。常规条件下 P、PD 分别完成 10/12、8/12；加扰动后变成 6/12、7/12。只换条件，排序就反过来了。
+另外可以运行 `python tests/stress_matrix.py > matrix.json`，用两组种子、两种参数和两种控制器做 [48 场双圈对照](tests/stress_matrix.py)。常规条件下 P、PD 分别完成 10/12、8/12；加扰动后变成 6/12、7/12。只换条件，排序就反过来了。[0.1.1 复现验收报告](docs/reproducible-validation.md)记录实际执行命令、环境、完赛/超时数及完整基线和候选 JSON 的一致性；这是桌面仿真结果，不是实车性能。
 
 ## 接真车数据前要分清
 

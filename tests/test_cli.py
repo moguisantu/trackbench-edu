@@ -147,3 +147,47 @@ class CLITests(unittest.TestCase):
         result = self.cli("run", "--config", p)
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("regular", result.stderr)
+
+    def test_config_replaced_between_stat_and_open_is_rejected(self):
+        from trackbench.cli import _read_config
+        from unittest.mock import patch
+
+        # Both files are ordinary valid JSON. The second must not silently
+        # replace the first between the pre-open check and descriptor check.
+        first = self.tmp / "first.json"
+        replacement = self.tmp / "replacement.json"
+        first.write_text('{"seed": 7}', encoding="utf-8")
+        replacement.write_text('{"seed": 19}', encoding="utf-8")
+        actual_open = os.open
+
+        def replace_then_open(path, flags):
+            os.replace(replacement, first)
+            return actual_open(path, flags)
+
+        with patch("trackbench.cli.os.open", side_effect=replace_then_open):
+            with self.assertRaisesRegex(ValueError, "config path changed"):
+                _read_config(first)
+
+    def test_config_regular_file_link_matches_original(self):
+        alias = self.tmp / "alias.json"
+        try:
+            alias.symlink_to(self.config)
+        except (OSError, NotImplementedError):
+            self.skipTest("symbolic links unavailable")
+        direct = self.cli("run", "--config", self.config)
+        linked = self.cli("run", "--config", alias)
+        self.assertEqual((direct.returncode, linked.returncode), (0, 0))
+        self.assertEqual(json.loads(direct.stdout), json.loads(linked.stdout))
+
+    def test_main_and_telemetry_report_same_version(self):
+        from trackbench import __version__
+        main = self.cli("--version")
+        env = os.environ.copy()
+        env.update(PYTHONPATH=str(ROOT / "src"), PYTHONIOENCODING="utf-8")
+        telemetry = subprocess.run([sys.executable, "-m", "trackbench.telemetry",
+                                     "--version"], cwd=self.tmp, env=env,
+                                    encoding="utf-8", capture_output=True, timeout=30)
+        for result in (main, telemetry):
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), f"trackbench-edu {__version__}")
+            self.assertFalse(result.stderr)
