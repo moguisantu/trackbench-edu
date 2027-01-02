@@ -17,6 +17,8 @@ from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import BinaryIO, Iterable, Iterator, TextIO
 
+from . import __version__
+
 
 MAX_INPUT_BYTES = 64 * 1024 * 1024
 MAX_RECORD_BYTES = 4096  # excludes LF; includes optional CR
@@ -253,6 +255,7 @@ def _chunks(stream: BinaryIO) -> Iterator[bytes]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"trackbench-edu {__version__}")
     parser.add_argument("input", help="regular TBLOG/1 capture file, or - for intentional standard input")
     parser.add_argument("--csv", type=Path, metavar="NEW_PATH",
                         help="write accepted normalized rows; never overwrites")

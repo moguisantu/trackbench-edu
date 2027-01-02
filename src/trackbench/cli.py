@@ -10,6 +10,7 @@ import stat
 from pathlib import Path
 import sys
 
+from . import __version__
 from .geometry import TRACKS, make_track
 from .plot import render_svg
 from .model import Config
@@ -28,13 +29,17 @@ def _unique(pairs):
 def _read_config(path: Path) -> dict:
     """Only regular UTF-8 JSON files, with a bound on bytes actually read."""
     limit = 100_000
-    if not stat.S_ISREG(path.stat().st_mode):
+    before = path.stat()
+    if not stat.S_ISREG(before.st_mode):
         raise ValueError("config must be a regular file")
-    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    flags = (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) |
+             getattr(os, "O_BINARY", 0) | getattr(os, "O_NOCTTY", 0))
     with os.fdopen(os.open(path, flags), "rb") as stream:
         info = os.fstat(stream.fileno())
         if not stat.S_ISREG(info.st_mode):
             raise ValueError("config must be a regular file")
+        if not os.path.samestat(before, info):
+            raise ValueError("config path changed while opening; retry with a stable file")
         if info.st_size > limit:
             raise ValueError("config exceeds 100 kB")
         payload = stream.read(limit + 1)
@@ -48,6 +53,7 @@ def _read_config(path: Path) -> dict:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="trackbench", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"trackbench-edu {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("run", "suite"):
         p = sub.add_parser(
